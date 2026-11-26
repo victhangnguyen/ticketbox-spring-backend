@@ -2,6 +2,8 @@ package com.ticketbox.springcoredemo.rest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -18,6 +20,16 @@ public class DemoRestController {
   public record AppInfo(String app, String version, boolean active) {
   }
 
+  // C04L02-03: Nhận Yêu Cầu POST Có Body JSON
+  // Dữ liệu client gửi lên: { "message": "..." }
+  public record EchoRequest(String message) {
+  }
+
+  // Dữ liệu Backend trả về: { "echo": "...", "length": ... }
+  public record EchoResponse(String echo, int length) {
+  }
+
+  // ! Tiêm EventDAO
   private final EventDAO eventDAO;
 
   // Constructor Injection: EventDAO là dependency bắt buộc của Controller
@@ -42,5 +54,13 @@ public class DemoRestController {
   @GetMapping("/events/count")
   public int countEvents() {
     return eventDAO.findAll().size();
+  }
+
+  // C04L02-03: Nhận Yêu Cầu POST Có Body JSON
+  // Chỉ nhận POST; @RequestBody đổi JSON trong body thành EchoRequest
+  @PostMapping("/echo")
+  public EchoResponse echo(@RequestBody EchoRequest request) {
+    String message = request.message() == null ? "" : request.message();
+    return new EchoResponse(message, message.length());
   }
 }

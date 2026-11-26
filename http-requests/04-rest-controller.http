@@ -12,4 +12,12 @@ GET {{baseUrl}}/api/test/info
 ### GET EVENT COUNT
 GET {{baseUrl}}/api/test/events/count
 
+### POST ECHO
+POST {{baseUrl}}/api/test/echo
+Content-Type: application/json
+
+{ "message": "Xin chao TicketBox" }
+
+### GET ECHO (sai phương thức - tương đương gõ địa chỉ vào trình duyệt)
+GET {{baseUrl}}/api/test/echo
 
