@@ -1,0 +1,7 @@
+# Path: http-requests/04-rest-controller.http
+@baseUrl = http://localhost:8080
+
+// C04L02-01: REST Controller Đầu Tiên — "Hello World!" Trên Backend TicketBox
+### GET HELLO WORLD
+GET {{baseUrl}}/api/test/hello
+
