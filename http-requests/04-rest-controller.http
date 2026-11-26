@@ -5,3 +5,11 @@
 ### GET HELLO WORLD
 GET {{baseUrl}}/api/test/hello
 
+// C04L02-02: Trả Về JSON Từ record Và Đếm Sự Kiện Từ Database
+### GET INFO
+GET {{baseUrl}}/api/test/info
+
+### GET EVENT COUNT
+GET {{baseUrl}}/api/test/events/count
+
+
