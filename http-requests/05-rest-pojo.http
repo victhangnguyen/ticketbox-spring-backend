@@ -1,0 +1,8 @@
+# Path: http-requests/05-rest-pojo.http
+@baseUrl = http://localhost:8080
+
+// C04L03-01: Danh Sách Sự Kiện Nổi Bật — Từ List<FeaturedEvent> Thành Mảng JSON
+### GET FEATURED EVENTS
+GET {{baseUrl}}/api/featured-events
+Accept: application/json
+
