@@ -47,4 +47,23 @@ public class FeaturedEvent {
   public void setTicketPrice(int ticketPrice) {
     this.ticketPrice = ticketPrice;
   }
+
+  // C04L03-02: Ví Dụ 2: Getter Quyết Định Thuộc Tính JSON — isFree(), Getter Tính
+  // Toán Và Field Thiếu Getter
+
+  // Field KHÔNG có getter/setter: Jackson bỏ qua hoàn toàn, không xuất hiện trong
+  // JSON
+  private String internalNote = "Chi dung noi bo";
+
+  // Getter tính toán (không có field tương ứng) vẫn tạo ra thuộc tính JSON.
+  // Với boolean, tiền tố "is" bị bỏ đi: isFree() -> thuộc tính "free" (KHÔNG phải
+  // "isFree")
+  public boolean isFree() {
+    return ticketPrice == 0;
+  }
+
+  // Getter tính toán trả về chuỗi: getPriceText() -> thuộc tính "priceText"
+  public String getPriceText() {
+    return ticketPrice == 0 ? "Mien phi" : ticketPrice + " VND";
+  }
 }
