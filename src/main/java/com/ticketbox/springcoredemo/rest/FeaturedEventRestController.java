@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,6 +40,15 @@ public class FeaturedEventRestController {
   @GetMapping("/featured-events")
   public List<FeaturedEvent> getFeaturedEvents() {
     return featuredEvents;
+  }
+
+  // {eventId} trong đường dẫn được liên kết với tham số eventId (tên PHẢI khớp
+  // nhau)
+  @GetMapping("/featured-events/{eventId}")
+  public FeaturedEvent getFeaturedEvent(@PathVariable int eventId) {
+    // eventId dùng làm chỉ số trong danh sách (chỉ cho bài minh họa; bài sau dùng
+    // khóa chính thật)
+    return featuredEvents.get(eventId);
   }
 
   @PostMapping("/featured-events/preview")

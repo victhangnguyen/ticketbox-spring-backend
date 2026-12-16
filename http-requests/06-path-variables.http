@@ -4,3 +4,24 @@
 ### GET FEATURED EVENTS (gửi ba lần liên tiếp để quan sát log)
 GET {{baseUrl}}/api/featured-events
 Accept: application/json
+
+# Path: http-requests/06-path-variables.http (thêm sáu yêu cầu)
+
+### GET FEATURED EVENT 0
+GET {{baseUrl}}/api/featured-events/0
+
+### GET FEATURED EVENT 1
+GET {{baseUrl}}/api/featured-events/1
+
+### GET FEATURED EVENT 2
+GET {{baseUrl}}/api/featured-events/2
+
+### GET FEATURED EVENT 999 (ngoài phạm vi)
+GET {{baseUrl}}/api/featured-events/999
+
+### GET FEATURED EVENT -1 (chỉ số âm)
+GET {{baseUrl}}/api/featured-events/-1
+
+### GET FEATURED EVENT abc (sai kiểu dữ liệu)
+GET {{baseUrl}}/api/featured-events/abc
+
