@@ -1,0 +1,6 @@
+# Path: http-requests/06-path-variables.http
+@baseUrl = http://localhost:8080
+
+### GET FEATURED EVENTS (gửi ba lần liên tiếp để quan sát log)
+GET {{baseUrl}}/api/featured-events
+Accept: application/json

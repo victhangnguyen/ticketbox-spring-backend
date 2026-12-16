@@ -2,7 +2,28 @@
 @baseUrl = http://localhost:8080
 
 // C04L03-01: Danh Sách Sự Kiện Nổi Bật — Từ List<FeaturedEvent> Thành Mảng JSON
-### GET FEATURED EVENTS
-GET {{baseUrl}}/api/featured-events
-Accept: application/json
+# Path: http-requests/05-rest-pojo.http (thêm bốn yêu cầu)
 
+### POST PREVIEW - JSON ĐÚNG TÊN
+POST {{baseUrl}}/api/featured-events/preview
+Content-Type: application/json
+
+{ "eventName": "Dem Nhac Jazz", "organizerName": "Jazz Club", "ticketPrice": 350000 }
+
+### POST PREVIEW - SAI TÊN (organizer_name thay vì organizerName)
+POST {{baseUrl}}/api/featured-events/preview
+Content-Type: application/json
+
+{ "eventName": "Dem Nhac Jazz", "organizer_name": "Jazz Club", "ticketPrice": 350000 }
+
+### POST PREVIEW - THỪA THUỘC TÍNH (venue)
+POST {{baseUrl}}/api/featured-events/preview
+Content-Type: application/json
+
+{ "eventName": "Dem Nhac Jazz", "organizerName": "Jazz Club", "ticketPrice": 350000, "venue": "Nha hat Hoa Binh" }
+
+### POST PREVIEW - SAI KIỂU DỮ LIỆU (ticketPrice là chuỗi)
+POST {{baseUrl}}/api/featured-events/preview
+Content-Type: application/json
+
+{ "eventName": "Dem Nhac Jazz", "organizerName": "Jazz Club", "ticketPrice": "abc" }
