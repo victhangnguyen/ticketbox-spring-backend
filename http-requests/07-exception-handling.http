@@ -1,0 +1,8 @@
+# Path: http-requests/07-exception-handling.http
+@baseUrl = http://localhost:8080
+
+### GET FEATURED EVENT 1 (hợp lệ)
+GET {{baseUrl}}/api/featured-events/1
+
+### GET FEATURED EVENT 999 (không tồn tại)
+GET {{baseUrl}}/api/featured-events/999

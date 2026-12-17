@@ -44,9 +44,15 @@ public class FeaturedEventRestController {
 
   // Path variable kiểu int: eventId dùng làm chỉ số trong danh sách
   @GetMapping("/featured-events/{eventId}")
+  // eventId dùng làm chỉ số trong danh sách (chỉ cho bài minh họa; bài sau dùng
+  // khóa chính thật)
+  // C04L05-01: Lớp Phản Hồi Lỗi, Ngoại Lệ Tùy Chỉnh Và Ném Ngoại Lệ — Nhưng Chưa
+  // Có Handler
   public FeaturedEvent getFeaturedEvent(@PathVariable int eventId) {
-    // eventId dùng làm chỉ số trong danh sách (chỉ cho bài minh họa; bài sau dùng
-    // khóa chính thật)
+    if (eventId < 0 || eventId >= featuredEvents.size()) {
+      throw new FeaturedEventNotFoundException("Khong tim thay su kien noi bat co ma: " + eventId);
+    }
+
     return featuredEvents.get(eventId);
   }
 
