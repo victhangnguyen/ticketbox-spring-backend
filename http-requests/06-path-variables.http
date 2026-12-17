@@ -25,3 +25,20 @@ GET {{baseUrl}}/api/featured-events/-1
 ### GET FEATURED EVENT abc (sai kiểu dữ liệu)
 GET {{baseUrl}}/api/featured-events/abc
 
+#==================================
+# C04L04-03: Path Variable Kiểu String — Sự Kiện Của Một Nhà Tổ Chức, Mã Hóa URL Và Quy Tắc Khớp Tên
+
+### GET FEATURED EVENTS OF NXB TRE
+GET {{baseUrl}}/api/organizers/NXB Tre/featured-events
+
+### GET FEATURED EVENTS OF LUV2CODE ACADEMY
+GET {{baseUrl}}/api/organizers/Luv2code%20Academy/featured-events
+
+### GET FEATURED EVENTS - KHÔNG PHÂN BIỆT CHỮ HOA CHỮ THƯỜNG
+GET {{baseUrl}}/api/organizers/nxb%20tre/featured-events
+
+### GET FEATURED EVENTS - NHÀ TỔ CHỨC KHÔNG TỒN TẠI
+GET {{baseUrl}}/api/organizers/Nobody/featured-events
+
+
+

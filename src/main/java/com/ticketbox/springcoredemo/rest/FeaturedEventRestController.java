@@ -42,13 +42,23 @@ public class FeaturedEventRestController {
     return featuredEvents;
   }
 
-  // {eventId} trong đường dẫn được liên kết với tham số eventId (tên PHẢI khớp
-  // nhau)
+  // Path variable kiểu int: eventId dùng làm chỉ số trong danh sách
   @GetMapping("/featured-events/{eventId}")
   public FeaturedEvent getFeaturedEvent(@PathVariable int eventId) {
     // eventId dùng làm chỉ số trong danh sách (chỉ cho bài minh họa; bài sau dùng
     // khóa chính thật)
     return featuredEvents.get(eventId);
+  }
+
+  // Path variable kiểu String: Spring tự giải mã %20 thành dấu cách.
+  // Tên {organizerName} khớp với tên tham số organizerName nên không cần chỉ rõ
+  // trong @PathVariable
+  @GetMapping("/organizers/{organizerName}/featured-events")
+  public List<FeaturedEvent> getFeaturedEventsByOrganizer(@PathVariable String organizerName) {
+    System.out.println("organizerName: " + organizerName);
+    return featuredEvents.stream()
+        .filter(e -> e.getOrganizerName().equalsIgnoreCase(organizerName))
+        .toList();
   }
 
   @PostMapping("/featured-events/preview")
