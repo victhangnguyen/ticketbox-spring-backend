@@ -1,9 +1,13 @@
 // Path: src/main/java/com/ticketbox/springcoredemo/rest/FeaturedEventRestController.java
 package com.ticketbox.springcoredemo.rest;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ticketbox.springcoredemo.dto.FeaturedEvent;
+import com.ticketbox.springcoredemo.dto.FeaturedEventErrorResponse;
 
 import jakarta.annotation.PostConstruct;
 
@@ -72,4 +77,20 @@ public class FeaturedEventRestController {
     return event;
   }
 
+  // C04L05-02: @ExceptionHandler Biến Ngoại Lệ Thành Phản Hồi 404 Có Cấu Trúc
+
+  // Handler cho FeaturedEventNotFoundException: kiểu ngoại lệ được suy ra từ tham
+  // số của phương thức
+  @ExceptionHandler
+  public ResponseEntity<FeaturedEventErrorResponse> handleNotFound(FeaturedEventNotFoundException exc) {
+    // Tạo POJO lỗi và nạp dữ liệu
+    FeaturedEventErrorResponse error = new FeaturedEventErrorResponse();
+    error.setStatus(HttpStatus.NOT_FOUND.value()); // 404
+    error.setMessage(exc.getMessage()); // thông điệp đã đặt khi ném ngoại lệ
+    error.setTimestamp(Instant.now()); // thời điểm xảy ra lỗi
+
+    // Tham số 1: body (Jackson đổi thành JSON); tham số 2: mã trạng thái của phản
+    // hồi
+    return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+  }
 }
