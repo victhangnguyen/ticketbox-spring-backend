@@ -1,6 +1,8 @@
 # Path: http-requests/07-exception-handling.http
 @baseUrl = http://localhost:8080
 
+// C04L05-01: Lớp Phản Hồi Lỗi, Ngoại Lệ Tùy Chỉnh Và Ném Ngoại Lệ — Nhưng Chưa Có Handler
+
 ### GET FEATURED EVENT 1 (hợp lệ)
 GET {{baseUrl}}/api/featured-events/1
 
