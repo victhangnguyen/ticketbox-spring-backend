@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import com.ticketbox.springcoredemo.dto.FeaturedEvent;
 import com.ticketbox.springcoredemo.dto.FeaturedEventErrorResponse;
@@ -77,20 +79,37 @@ public class FeaturedEventRestController {
     return event;
   }
 
+  // ===== Xử lý ngoại lệ: mỗi handler bắt MỘT loại ngoại lệ cụ thể =====
   // C04L05-02: @ExceptionHandler Biến Ngoại Lệ Thành Phản Hồi 404 Có Cấu Trúc
 
-  // Handler cho FeaturedEventNotFoundException: kiểu ngoại lệ được suy ra từ tham
-  // số của phương thức
+  // Không tìm thấy sự kiện -> 404
   @ExceptionHandler
   public ResponseEntity<FeaturedEventErrorResponse> handleNotFound(FeaturedEventNotFoundException exc) {
-    // Tạo POJO lỗi và nạp dữ liệu
-    FeaturedEventErrorResponse error = new FeaturedEventErrorResponse();
-    error.setStatus(HttpStatus.NOT_FOUND.value()); // 404
-    error.setMessage(exc.getMessage()); // thông điệp đã đặt khi ném ngoại lệ
-    error.setTimestamp(Instant.now()); // thời điểm xảy ra lỗi
+    return buildResponse(HttpStatus.NOT_FOUND, exc.getMessage());
+  }
 
-    // Tham số 1: body (Jackson đổi thành JSON); tham số 2: mã trạng thái của phản
-    // hồi
-    return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+  // C04L05-03: Ca Biên abc Trả 400 — Và Vì Sao Không Nên Dùng Handler "Catch-All"
+
+  // Giá trị path variable sai kiểu (ví dụ "abc" cho int) -> 400, thông điệp thân
+  // thiện
+  @ExceptionHandler
+  public ResponseEntity<FeaturedEventErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException exc) {
+    String message = "Gia tri '" + exc.getValue() + "' cua tham so '" + exc.getName() + "' khong hop le";
+    return buildResponse(HttpStatus.BAD_REQUEST, message);
+  }
+
+  // JSON gửi lên sai cú pháp hoặc sai kiểu dữ liệu -> 400, không lộ chi tiết nội
+  // bộ
+  @ExceptionHandler
+  public ResponseEntity<FeaturedEventErrorResponse> handleUnreadableBody(HttpMessageNotReadableException exc) {
+    return buildResponse(HttpStatus.BAD_REQUEST, "Noi dung JSON gui len khong hop le");
+  }
+
+  // Phương thức tiện ích: dựng ResponseEntity lỗi để các handler không lặp lại
+  // code
+  private ResponseEntity<FeaturedEventErrorResponse> buildResponse(HttpStatus status, String message) {
+    FeaturedEventErrorResponse error = new FeaturedEventErrorResponse(
+        status.value(), message, Instant.now());
+    return new ResponseEntity<>(error, status);
   }
 }

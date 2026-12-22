@@ -8,6 +8,8 @@ GET {{baseUrl}}/api/featured-events/1
 ### GET FEATURED EVENT 999 (không tồn tại)
 GET {{baseUrl}}/api/featured-events/999
 
+# ==================================================
+
 # Path: http-requests/07-exception-handling.http (thêm hai yêu cầu)
 
 // C04L05-02: @ExceptionHandler Biến Ngoại Lệ Thành Phản Hồi 404 Có Cấu Trúc
@@ -17,5 +19,31 @@ GET {{baseUrl}}/api/featured-events/999
 
 ### GET FEATURED EVENT -5 (chỉ số âm cũng được xử lý)
 GET {{baseUrl}}/api/featured-events/-5
+
+# ==================================================
+
+// C04L05-03: Ca Biên abc Trả 400 — Và Vì Sao Không Nên Dùng Handler "Catch-All"
+
+### GET FEATURED EVENT abc (sai kiểu path variable)
+GET {{baseUrl}}/api/featured-events/abc
+
+### POST PREVIEW - JSON SAI CÚ PHÁP
+POST {{baseUrl}}/api/featured-events/preview
+Content-Type: application/json
+
+{ "eventName": "Dem Nhac Jazz", "ticketPrice": }
+
+### POST PREVIEW - SAI KIỂU DỮ LIỆU TRONG BODY
+POST {{baseUrl}}/api/featured-events/preview
+Content-Type: application/json
+
+{ "eventName": "Dem Nhac Jazz", "organizerName": "Jazz Club", "ticketPrice": "abc" }
+
+### POST PREVIEW - ĐÚNG KIỂU DỮ LIỆU
+POST {{baseUrl}}/api/featured-events/preview
+Content-Type: application/json
+
+{ "eventName": "Dem Nhac Jazz", "organizerName": "Jazz Club", "ticketPrice": 10000 }
+
 
 
