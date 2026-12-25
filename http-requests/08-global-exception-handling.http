@@ -1,3 +1,4 @@
+// C04L06-01: Chuyển Handler Từ FeaturedEventRestController Sang
 # Path: http-requests/08-global-exception-handling.http
 @baseUrl = http://localhost:8080
 
@@ -9,3 +10,49 @@ GET {{baseUrl}}/api/featured-events/999
 
 ### GET FEATURED EVENT abc (sai kiểu)
 GET {{baseUrl}}/api/featured-events/abc
+
+
+// C04L06-02: EventController (Làm Việc Với Database) Dùng Chung Handler Toàn Cục
+# Path: http-requests/08-global-exception-handling.http (thêm năm yêu cầu)
+
+### GET EVENT 1 (hợp lệ, dữ liệu từ MySQL)
+GET {{baseUrl}}/api/events/1
+
+### GET EVENT 999 (không tồn tại)
+GET {{baseUrl}}/api/events/999
+
+### PUT EVENT 999 (không tồn tại)
+PUT {{baseUrl}}/api/events/999
+Content-Type: application/json
+
+{ "eventName": "Khong ton tai", "organizerName": "Nobody", "ticketPrice": 1 }
+
+### DELETE EVENT 999 (không tồn tại)
+DELETE {{baseUrl}}/api/events/999
+
+### GET EVENT abc (sai kiểu)
+GET {{baseUrl}}/api/events/abc
+
+
+// C04L06-03: Đổi Tên Cho Đúng Phạm Vi Toàn Cục Và Một Cấu Trúc Lỗi Cho Mọi Controller
+# Path: http-requests/08-global-exception-handling.http (thêm ba yêu cầu)
+
+### POST EVENT - JSON SAI CÚ PHÁP
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{ "eventName": "Workshop Spring Boot", "ticketPrice": }
+
+### POST EVENT - SAI KIỂU DỮ LIỆU (ticketPrice là chuỗi)
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{ "eventName": "Workshop Spring Boot", "organizerName": "Luv2code Academy", "ticketPrice": "abc" }
+
+### POST EVENT - THIẾU eventName (chưa có handler cho ca này)
+POST {{baseUrl}}/api/events
+Content-Type: application/json
+
+{ "organizerName": "Luv2code Academy", "ticketPrice": 300000 }
+
+

@@ -22,8 +22,7 @@ public class FeaturedEventRestController {
   // Danh sách sự kiện nổi bật: khai báo là field để dùng chung cho mọi yêu cầu
   private List<FeaturedEvent> featuredEvents;
 
-  // C04L04-01: Thay vì lặp đi lặp lại tác vụ này, thì dùng @PostConstruct để
-  // loadData
+  // C04L04-01: Thay vì lặp đi lặp lại tác vụ này, thì dùng @PostConstruct để loadData
   // @PostConstruct: Spring gọi đúng MỘT LẦN sau khi Bean được tạo xong
   @PostConstruct
   public void loadData() {
@@ -42,10 +41,8 @@ public class FeaturedEventRestController {
 
   // Path variable kiểu int: eventId dùng làm chỉ số trong danh sách
   @GetMapping("/featured-events/{eventId}")
-  // eventId dùng làm chỉ số trong danh sách (chỉ cho bài minh họa; bài sau dùng
-  // khóa chính thật)
-  // C04L05-01: Lớp Phản Hồi Lỗi, Ngoại Lệ Tùy Chỉnh Và Ném Ngoại Lệ — Nhưng Chưa
-  // Có Handler
+  // eventId dùng làm chỉ số trong danh sách (chỉ cho bài minh họa; bài sau dùng khóa chính thật)
+  // C04L05-01: Lớp Phản Hồi Lỗi, Ngoại Lệ Tùy Chỉnh Và Ném Ngoại Lệ — Nhưng Chưa Có Handler
   public FeaturedEvent getFeaturedEvent(@PathVariable int eventId) {
     if (eventId < 0 || eventId >= featuredEvents.size()) {
       throw new FeaturedEventNotFoundException("Khong tim thay su kien noi bat co ma: " + eventId);
@@ -55,8 +52,7 @@ public class FeaturedEventRestController {
   }
 
   // Path variable kiểu String: Spring tự giải mã %20 thành dấu cách.
-  // Tên {organizerName} khớp với tên tham số organizerName nên không cần chỉ rõ
-  // trong @PathVariable
+  // Tên {organizerName} khớp với tên tham số organizerName nên không cần chỉ rõ trong @PathVariable
   @GetMapping("/organizers/{organizerName}/featured-events")
   public List<FeaturedEvent> getFeaturedEventsByOrganizer(@PathVariable String organizerName) {
     System.out.println("organizerName: " + organizerName);

@@ -3,11 +3,10 @@ package com.ticketbox.springcoredemo.controller;
 
 import com.ticketbox.springcoredemo.dao.EventDAO;
 import com.ticketbox.springcoredemo.entity.Event;
-
+import com.ticketbox.springcoredemo.exception.EventNotFoundException;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,8 +30,7 @@ public class EventController {
     this.eventDAO = eventDAO;
   }
 
-  // Endpoint TAM THOI de xac nhan cau truc Entity (chua luu database - xem Lesson
-  // 03)
+  // Endpoint TAM THOI de xac nhan cau truc Entity (chua luu database - xem Lesson 03)
   @GetMapping("/api/events/sample")
   public Event getSampleEvent() {
     System.out.println("getSampleEvent() /api/events/sample");
@@ -45,7 +43,9 @@ public class EventController {
   public ResponseEntity<Event> createEvent(@RequestBody Event event) {
     // Sau lệnh này Event đã có id do MySQL cấp
     eventDAO.save(event); // persist -> INSERT
-    return ResponseEntity.created(URI.create("/api/events/" + event.getId())).body(event);
+    return ResponseEntity.created(
+      URI.create("/api/events/" + event.getId())
+    ).body(event);
   }
 
   // Endpoint moi: luu nhieu su kien, tra ve danh sach kem id do MySQL cap
@@ -57,10 +57,11 @@ public class EventController {
     return events;
   }
 
-  // C07L07-02: Lấy danh sách sự kiện nếu có tham số organizer thì lọc theo tên
-  // nhà tổ chức
+  // C07L07-02: Lấy danh sách sự kiện nếu có tham số organizer thì lọc theo tên nhà tổ chức
   @GetMapping("/api/events")
-  public List<Event> getEvents(@RequestParam(required = false) String organizer) {
+  public List<Event> getEvents(
+    @RequestParam(required = false) String organizer
+  ) {
     if (organizer == null || organizer.isBlank()) {
       return eventDAO.findAll();
     }
@@ -72,25 +73,30 @@ public class EventController {
   public ResponseEntity<Event> getEvent(@PathVariable int id) {
     Event event = eventDAO.findById(id);
     if (event == null) {
-      return ResponseEntity.notFound().build(); // HTTP 404
+      // C04L06-02: EventController (Làm Việc Với Database) Dùng Chung Handler Toàn Cục
+      throw new EventNotFoundException("Khong tim thay su kien co ma: " + id);
+      // return ResponseEntity.notFound().build(); // HTTP 404
     }
     return ResponseEntity.ok(event); // HTTP 200 + du lieu
   }
 
-  // Tìm kiếm theo từ khóa. Đường dẫn có cố định "/search" được ưu tiên trước
-  // "/{id}" để tránh nhầm lẫn với ID.
+  // Tìm kiếm theo từ khóa. Đường dẫn có cố định "/search" được ưu tiên trước "/{id}" để tránh nhầm lẫn với ID.
   @GetMapping("/api/events/search")
   public List<Event> searchEvents(@RequestParam String keyword) {
     return eventDAO.searchByKeyword(keyword);
   }
 
-  // Cập nhật một sự kiện theo ID. Nếu sự kiện không tồn tại, trả về 404; nếu
-  // thành công, trả về 200 kèm dữ liệu mới.
+  // Cập nhật một sự kiện theo ID. Nếu sự kiện không tồn tại, trả về 404; nếu thành công, trả về 200 kèm dữ liệu mới.
   @PutMapping("/api/events/{id}")
-  public ResponseEntity<Event> updateEvent(@PathVariable int id, @RequestBody Event updated) {
+  public ResponseEntity<Event> updateEvent(
+    @PathVariable int id,
+    @RequestBody Event updated
+  ) {
     Event existing = eventDAO.findById(id);
     if (existing == null) {
-      return ResponseEntity.notFound().build();
+      // C04L06-02: EventController (Làm Việc Với Database) Dùng Chung Handler Toàn Cục
+      throw new EventNotFoundException("Khong tim thay su kien co ma: " + id);
+      // return ResponseEntity.notFound().build();
     }
 
     // Chép giá trị mới vào đối tượng hiện có; id lấy từ đường dẫn, không lấy từ
@@ -102,15 +108,18 @@ public class EventController {
     // ! Merge sẽ lưu các thay đổi xuống EntityManager và database; cần
     // @Transactional trong DAO
     eventDAO.update(existing);
-    System.out.println("ResponseEntity.ok(existing): " + ResponseEntity.ok(existing));
+    System.out.println(
+      "ResponseEntity.ok(existing): " + ResponseEntity.ok(existing)
+    );
     return ResponseEntity.ok(existing);
   }
 
-  // C03L08-03: Đổi giá hàng loạt. Đường dẫn cố định "/price" được ưu tiên trước
-  // "/{id}" để tránh nhầm lẫn với ID.
+  // C03L08-03: Đổi giá hàng loạt. Đường dẫn cố định "/price" được ưu tiên trước "/{id}" để tránh nhầm lẫn với ID.
   @PutMapping("/api/events/price")
-  public Map<String, Integer> updatePriceByOrganizer(@RequestParam String organizer,
-      @RequestParam int newPrice) {
+  public Map<String, Integer> updatePriceByOrganizer(
+    @RequestParam String organizer,
+    @RequestParam int newPrice
+  ) {
     int rows = eventDAO.updateTicketPriceByOrganizer(organizer, newPrice);
     return Map.of("updatedRows", rows);
   }
@@ -121,8 +130,9 @@ public class EventController {
   @DeleteMapping("/api/events/{id}")
   public ResponseEntity<Void> deleteEvent(@PathVariable int id) {
     if (eventDAO.findById(id) == null) {
-      // Không có gì để xóa
-      return ResponseEntity.notFound().build();
+      // C04L06-02: EventController (Làm Việc Với Database) Dùng Chung Handler Toàn Cục
+      throw new EventNotFoundException("Khong tim thay su kien co ma: " + id);
+      // return ResponseEntity.notFound().buißld();
     }
     // find + remove trong transaction
     eventDAO.delete(id);
@@ -132,14 +142,20 @@ public class EventController {
   // Endpoint tam thoi de xac nhan Entity anh xa dung cau truc (CHUA luu database)
   @GetMapping("/api/events/preview")
   public String previewEvent() {
-    Event event = new Event("Music Festival 2026", "TicketBox Organizer", 500000);
+    Event event = new Event(
+      "Music Festival 2026",
+      "TicketBox Organizer",
+      500000
+    );
     return event.toString();
   }
 
   // C03L09-03: Bước 3: Controller - Xóa hàng loạt Event dựa trên Organizer
   // Tham số "organizer" là BẮT BUỘC
   @DeleteMapping("/api/events")
-  public Map<String, Integer> deleteByOrganizer(@RequestParam String organizer) {
+  public Map<String, Integer> deleteByOrganizer(
+    @RequestParam String organizer
+  ) {
     int rows = eventDAO.deleteByOrganizerName(organizer);
     return Map.of("deletedRows", rows);
   }
